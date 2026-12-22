@@ -50,7 +50,7 @@ nav a:hover:not([aria-current]){color:#fff;background:#183d68}
   <div class="sync" id="sync"><i></i><span>Connecting…</span></div>
  </div>
  <nav class="wrap" id="nav">
-  <a href="#dashboard">Dashboard</a><a href="#issues">Key issues</a><a href="#entry">Add entry</a><a href="#records">Records</a><a href="#actions">Actions</a>
+  <a href="#dashboard">Dashboard</a><a href="#issues">Key issues</a><a href="#initiatives">Initiatives</a><a href="#entry">Add entry</a><a href="#records">Records</a><a href="#actions">Actions</a>
  </nav>
 </header>
 
@@ -100,6 +100,7 @@ input,select,textarea{background:var(--card);border:1px solid var(--line);border
 <div class="filters" id="filters">
  <div class="fl">City<div class="seg" id="cityseg" role="group" aria-label="City"><button aria-pressed="true" data-c="">All</button><button aria-pressed="false" data-c="Cairo">Cairo</button><button aria-pressed="false" data-c="Alexandria">Alexandria</button></div></div>
  <div class="fl">Period<div class="seg" id="preset" role="group" aria-label="Period"><button aria-pressed="true" data-p="all">All time</button><button aria-pressed="false" data-p="7">Last 7 days</button><button aria-pressed="false" data-p="30">Last 30 days</button><button aria-pressed="false" data-p="month">This month</button></div></div>
+ <label>Date by<select id="d-field"><option value="date">Survey date</option><option value="admission">Admission date</option><option value="discharge">Discharge date</option></select></label>
  <label>From<input type="date" id="d-from"></label>
  <label>To<input type="date" id="d-to"></label>
  <label>Service<select id="d-svc"><option value="">All services</option></select></label>
@@ -189,6 +190,11 @@ table.rep{width:100%;border-collapse:collapse;font-size:14px}
 .rep .sug{display:inline-block;font:600 11px Inter,sans-serif;color:var(--mute);border:1px dashed var(--line);border-radius:6px;padding:0 5px;margin-top:4px}
 .pri{display:inline-block;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:99px;color:#fff;white-space:nowrap}
 .pri.Critical{background:var(--p-crit)}.pri.High{background:var(--p-high)}.pri.Medium{background:var(--p-med);color:#3a2a00}.pri.Low{background:var(--p-low)}
+.rep tr.cases>td{background:var(--soft);padding:10px 12px}
+.cl{display:grid;gap:8px}
+.ci{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ci p{margin:2px 0 0;font-family:Cairo,Inter,sans-serif}
+.ci small{color:var(--mute)}
 .rep .scn{display:block;font-size:12px;color:var(--mute);margin-top:6px;white-space:nowrap}
 .crit .plan{margin-top:14px;display:grid;gap:8px}
 .crit .plan div{background:#ffffff14;border-radius:10px;padding:8px 12px;font-family:Cairo,Inter,sans-serif}
@@ -216,7 +222,7 @@ table.rep{width:100%;border-collapse:collapse;font-size:14px}
   <div class="card"><div class="chead"><div><h3>Issues report</h3><p class="sub">Problem · reason · solution · department · head responsible · time needed — priority is set automatically. Reasons and solutions start as suggestions: press Edit to confirm or change them.</p></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="copyrep">Copy report</button><button class="btn ghost sm" id="csvrep">Download report</button></div></div>
    <div class="legend" style="margin:0 0 12px"><span><i style="background:var(--p-crit)"></i>Critical — ranked first</span><span><i style="background:var(--p-high)"></i>High</span><span><i style="background:var(--p-med)"></i>Medium</span><span><i style="background:var(--p-low)"></i>Low</span></div>
-   <div><table class="rep stack" id="rank"><thead><tr><th>Priority</th><th>Problem</th><th>Reason</th><th>Solution</th><th>Department</th><th>Head responsible</th><th>Time needed</th><th></th></tr></thead><tbody></tbody></table></div>
+   <div><table class="rep stack" id="rank"><thead><tr><th>Priority</th><th>Problem</th><th>Reason</th><th>Solution</th><th>Department</th><th>Head responsible</th><th>Time needed</th><th>Cases</th><th></th></tr></thead><tbody></tbody></table></div>
    <p class="sub" style="margin:12px 0 0">Priority score = complaints + 2 × complaints in the last 7 days + 3 × escalations, ×1.5 for patient-safety areas (medical, nursing / cleanliness), +3 when no open action exists. Critical = ranked first; High ≥ 50% of the top score; Medium ≥ 20%; Low below that.</p></div>
   <div class="card"><h3>By department</h3><p class="sub">Each complaint category sits under the department that owns it</p><div class="depts" id="depts"></div></div>
   <div class="card"><h3>Departments &amp; heads responsible</h3><p class="sub">Filled in from the data-entry form when a complaint is logged — you can also correct a name here</p>
@@ -242,10 +248,53 @@ table.rep{width:100%;border-collapse:collapse;font-size:14px}
 .chk{display:flex!important;align-items:center;gap:10px}
 .chk input{width:20px;height:20px;min-height:0}
 .formbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.flabel{font-weight:600;font-size:14px;margin-bottom:8px}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.cg{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cg b{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-bottom:8px}
+.opts input[type=checkbox]{accent-color:var(--navy)}
+#f-issues label{font-weight:500}
+#f-heads .hg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
 .edit-note{background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:14px;display:none}
 .edit-note.on{display:block}
 .toast{position:fixed;bottom:22px;left:50%;translate:-50% 0;background:#0b2a4c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px #0005;display:none;z-index:30}
 </style>
+<style>
+.eff{display:inline-block;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px;color:#fff;white-space:nowrap}
+.eff.Excellent{background:#11865a}.eff.Good{background:#2f5bd3}.eff.Fair{background:#e0a21f;color:#3a2a00}.eff.Poor{background:#c8322b}.eff.Not{background:#7d879f}
+.ini{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px}
+.ini h4{margin:0;font:700 16px/1.3 Cairo,Montserrat,sans-serif}
+.ini .m{font-size:12.5px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ini p{margin:0;font-family:Cairo,Inter,sans-serif}
+.imp{font-size:13px;background:var(--soft);border-radius:8px;padding:6px 10px}
+.prog{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+</style>
+<section class="view" id="v-initiatives">
+ <h2 class="hl" style="margin-bottom:4px">Initiatives &amp; plans from heads of departments</h2>
+ <p class="lede" id="inlede"></p>
+ <div class="kpis" id="inkpis"></div>
+ <div class="grid g2">
+  <div class="card"><h3>Initiatives</h3><p class="sub">Measured impact compares complaints linked to each initiative per week: the 4 weeks before it started vs. the weeks since</p>
+   <div class="rbar"><select id="in-dept" aria-label="Department"><option value="">All departments</option></select><select id="in-eff" aria-label="Efficiency level"><option value="">All efficiency levels</option></select><select id="in-st" aria-label="Status"><option value="">All statuses</option></select></div>
+   <div class="feed" id="inlist"></div></div>
+  <div class="card"><h3 id="intitle">Add an initiative</h3><p class="sub">Each head of department logs their initiative, links it to the complaints it targets and rates its efficiency</p>
+   <form class="form" id="inform" autocomplete="off">
+    <label class="full">Initiative<input id="in-title" dir="auto"></label>
+    <label>Department<select id="in-deptf"></select></label>
+    <label>Head responsible<input id="in-head" dir="auto"></label>
+    <label>Targets complaint category<select id="in-cat"></select></label>
+    <label>Specific issue<select id="in-issue" class="ar"></select></label>
+    <label>Start date<input type="date" id="in-start"></label>
+    <label>Target date<input type="date" id="in-target"></label>
+    <label>Status<select id="in-status"></select></label>
+    <label>Efficiency level<select id="in-effl"></select></label>
+    <label class="full">Plan details<textarea id="in-plan" dir="auto"></textarea></label>
+   </form>
+   <p class="sub" id="in-sugg" style="margin:10px 0 0"></p>
+   <div class="formbar"><button class="btn" id="insave">Save initiative</button><button class="btn ghost" id="inclear">Clear</button></div></div>
+ </div>
+</section>
+
 <section class="view" id="v-entry">
  <div class="card">
   <h2 style="font-size:24px;margin-bottom:4px" id="ftitle">Log a follow-up call</h2>
@@ -262,9 +311,9 @@ table.rep{width:100%;border-collapse:collapse;font-size:14px}
    <label>Admission<input type="date" id="f-adm"></label>
    <label>Discharge<input type="date" id="f-dis"></label>
    <div class="full"><div style="font-weight:600;font-size:14px;margin-bottom:6px">Call outcome</div><div class="opts" id="f-status"></div></div>
-   <label>Complaint category <span class="hint">grouped by department · head</span><select id="f-cat"></select></label>
-   <label>Specific issue<select id="f-issue" class="ar"></select></label>
-   <label>Head responsible <span class="hint" id="f-headhint">choose a category first</span><input id="f-head" dir="auto" placeholder="Name of department head" disabled></label>
+   <div class="full"><div class="flabel">Complaint categories <span class="hint">choose one or more · grouped by department and head</span></div><div id="f-cats" class="catgrid"></div></div>
+   <div class="full"><div class="flabel">Specific issues <span class="hint">choose all that apply</span></div><div id="f-issues" class="opts ar"></div></div>
+   <div class="full" id="f-heads"></div>
    <label>Staff mentioned<input id="f-staff" dir="auto"></label>
    <label class="full">Patient's comment / complaint<textarea id="f-note" dir="auto"></textarea></label>
    <label class="chk full"><input type="checkbox" id="f-esc">Escalated case</label>
@@ -294,10 +343,14 @@ dialog::backdrop{background:#0008}
    <select id="r-city"><option value="">All cities</option><option>Cairo</option><option>Alexandria</option></select>
    <select id="r-status"><option value="">All outcomes</option></select>
    <select id="r-cat"><option value="">All categories</option></select>
+   <select id="r-df" aria-label="Filter dates by"><option value="date">Survey date</option><option value="admission">Admission date</option><option value="discharge">Discharge date</option></select>
+   <input type="date" id="r-from" aria-label="From date" title="From">
+   <input type="date" id="r-to" aria-label="To date" title="To">
+   <button class="btn ghost" id="r-clear" type="button">Clear dates</button>
    <button class="btn ghost" id="csv">Download CSV</button>
   </div>
   <p class="sub" id="r-count"></p>
-  <div><table class="rec stack" id="rtable"><thead><tr><th>Date</th><th>City</th><th>Patient</th><th>Service</th><th>Outcome</th><th>Category · issue</th><th>Comment</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div><table class="rec stack" id="rtable"><thead><tr><th>Survey date</th><th>Admission</th><th>Discharge</th><th>City</th><th>Patient</th><th>Service</th><th>Outcome</th><th>Category · issue</th><th>Comment</th><th></th></tr></thead><tbody></tbody></table></div>
   <div class="formbar"><button class="btn ghost" id="more">Show more</button></div>
  </div>
 </section>
@@ -326,6 +379,7 @@ dialog::backdrop{background:#0008}
 <dialog id="dlg"><h3 style="margin-bottom:8px">Delete this record?</h3><p id="dlgtxt" style="color:var(--mute)"></p><div class="formbar"><button class="btn danger" id="dlgok">Delete</button><button class="btn ghost" id="dlgno">Cancel</button></div></dialog>
 <dialog id="pdlg" style="max-width:560px;width:calc(100% - 32px)"><h3 style="margin-bottom:4px">Edit plan</h3><p id="pdlgt" class="ar" dir="auto" style="color:var(--mute);margin:0 0 12px"></p>
 <div class="form" style="grid-template-columns:1fr"><label>Reason (root cause)<textarea id="p-reason" dir="auto"></textarea></label><label>Solution<textarea id="p-sol" dir="auto"></textarea></label>
+<label>Priority<select id="p-pri"></select></label><label>Department<select id="p-dept"></select></label>
 <label>Time needed for result<select id="p-time"><option value="">—</option><option>1 week</option><option>2 weeks</option><option>1 month</option><option>2 months</option><option>3 months</option><option>6 months</option></select></label></div>
 <div class="formbar"><button class="btn" id="psave">Save plan</button><button class="btn ghost" id="pcancel">Cancel</button></div></dialog>
 <div class="tip" id="tip"></div>
@@ -415,13 +469,18 @@ const pct=(a,b)=>b?a/b*100:0;
 const p1=v=>(Math.round(v*10)/10).toFixed(1);
 const isSat=r=>r.status==='satisfied'||r.status==='satisfied_comment';
 
-let plans={},seed=[],over={},recs=[],seedA=[],overA={},acts=[],heads={},db=null,ready=false;
-const F={city:'',from:'',to:'',svc:''};let G='day';
+let inits={},plans={},seed=[],over={},recs=[],seedA=[],overA={},acts=[],heads={},db=null,ready=false;
+const F={city:'',from:'',to:'',svc:'',field:'date'};let G='day';
 
 const head=d=>heads[d.id]??d.head;
 const deptOfCat=c=>DEPTS.find(d=>d.cats.includes(c));
-const issueKey=r=>r.issue&&ISSM[r.issue]?r.issue:(r.category?'other:'+r.category:'');
 const issueInfo=k=>{if(ISSM[k]){const i=ISSM[k];return{label:i.label,cat:i.cat,dept:deptOfCat(i.cat)}}const c=k.slice(6);return{label:'Other — '+c,cat:c,dept:deptOfCat(c),other:true}};
+const catsOf=r=>String(r.category||'').split(/\s*;\s*/).filter(Boolean);
+const issuesOf=r=>String(r.issue||'').split(/\s*;\s*/).filter(x=>ISSM[x]);
+const hasCat=(r,c)=>catsOf(r).includes(c);
+const keysOf=r=>{const is=issuesOf(r),ks=[...is];catsOf(r).forEach(c=>{const d=deptOfCat(c);const cov=d?.id==='multi'?is.length>0:is.some(i=>ISSM[i].cat===c);if(!cov)ks.push('other:'+c)});return[...new Set(ks)]};
+const dOf=r=>r[F.field]||'';
+const FIELDN={date:'survey date',admission:'admission date',discharge:'discharge date'};
 const deptLine=d=>d?d.name+(head(d)?' · '+head(d):' · head not set'):'';
 
 /* ---------- static options ---------- */
@@ -433,17 +492,25 @@ $('f-status').innerHTML=Object.entries(STAT).map(([k,v])=>`<label data-s="${k}">
 const catOptions=()=>'<option value="">— None —</option>'+DEPTS.map(d=>`<optgroup label="${esc(deptLine(d))}">${d.cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>`).join('');
 const issueOptions=cat=>{const d=deptOfCat(cat);if(!cat)return'<option value="">— Choose a category first —</option>';const list=d?.id==='multi'?ISS:ISS.filter(i=>i.cat===cat);
  const groups=[...new Set(list.map(i=>i.cat))];return '<option value="">Other / not listed</option>'+groups.map(g=>`<optgroup label="${esc(g)}">${list.filter(i=>i.cat===g).map(i=>`<option value="${i.id}">${esc(i.label)}</option>`).join('')}</optgroup>`).join('')};
-const refreshCatSelects=()=>{for(const[c,i]of[['f-cat','f-issue'],['a-cat','a-issue']]){const v=$(c).value,iv=$(i).value;$(c).innerHTML=catOptions();$(c).value=v;$(i).innerHTML=issueOptions($(c).value);$(i).value=iv}};
+const refreshCatSelects=()=>{updateHeadsUI();for(const[c,i]of[['a-cat','a-issue'],['in-cat','in-issue']]){const v=$(c).value,iv=$(i).value;$(c).innerHTML=catOptions();$(c).value=v;$(i).innerHTML=issueOptions($(c).value);$(i).value=iv}};
+const selCats=()=>[...document.querySelectorAll('#f-cats input:checked')].map(x=>x.value);
+const renderCatChecks=()=>{const on=new Set(selCats());$('f-cats').innerHTML=DEPTS.map(d=>`<div class="cg" data-d="${d.id}"><b>${esc(deptLine(d))}</b><div class="opts">${d.cats.map(c=>`<label><input type="checkbox" value="${esc(c)}"${on.has(c)?' checked':''}>${esc(c)}</label>`).join('')}</div></div>`).join('')};
+const renderIssueChecks=keep=>{const cats=selCats(),on=new Set(keep||[...document.querySelectorAll('#f-issues input:checked')].map(x=>x.value));if(!cats.length){$('f-issues').innerHTML='<span class="hint" style="color:var(--mute)">Choose a category first</span>';return}
+ const all=cats.some(c=>deptOfCat(c)?.id==='multi'),list=all?ISS:ISS.filter(i=>cats.includes(i.cat));$('f-issues').innerHTML=list.map(i=>`<label><input type="checkbox" value="${i.id}"${on.has(i.id)?' checked':''}>${esc(i.label)}</label>`).join('')};
+const renderHeadInputs=()=>{const ds=[...new Set(selCats().map(c=>deptOfCat(c)).filter(d=>d&&d.id!=='multi'))];const keep=Object.fromEntries([...document.querySelectorAll('#f-heads input')].map(x=>[x.dataset.dept,x.value]));
+ $('f-heads').innerHTML=ds.length?`<div class="hg">${ds.map(d=>`<label>Head of ${esc(d.name)}${head(d)?'':' <span class="hint">— add the name, it is kept for next entries</span>'}<input data-dept="${d.id}" dir="auto" value="${esc(keep[d.id]??head(d))}" placeholder="Name of department head"></label>`).join('')}</div>`:''};
+const updateHeadsUI=()=>{document.querySelectorAll('#f-cats .cg').forEach(g=>{const d=DEPTS.find(x=>x.id===g.dataset.d);if(d)g.firstElementChild.textContent=deptLine(d)});document.querySelectorAll('#f-heads input').forEach(x=>{if(document.activeElement!==x&&!x.dataset.touched){const d=DEPTS.find(z=>z.id===x.dataset.dept);if(d)x.value=head(d)}})};
+renderCatChecks();renderIssueChecks();
+$('f-cats').addEventListener('change',()=>{renderIssueChecks();renderHeadInputs()});
+$('f-heads').addEventListener('input',e=>{if(e.target.dataset)e.target.dataset.touched='1'});
 refreshCatSelects();
-const syncHead=()=>{const d=deptOfCat($('f-cat').value),ok=d&&d.id!=='multi';$('f-head').disabled=!ok;$('f-head').value=ok?head(d):'';$('f-headhint').textContent=ok?d.name+(head(d)?'':' — add the name of the head, it is kept for next entries'):d?'several departments — no single head':'choose a category first'};
-$('f-cat').addEventListener('change',()=>{$('f-issue').innerHTML=issueOptions($('f-cat').value);syncHead()});
 $('a-cat').addEventListener('change',()=>{$('a-issue').innerHTML=issueOptions($('a-cat').value);const d=deptOfCat($('a-cat').value);if(d&&d.id!=='multi'){if(!$('a-dept').value)$('a-dept').value=d.name;if(!$('a-owner').value&&head(d))$('a-owner').value=head(d)}});
 const setAreas=()=>{const c=$('f-city').value,cur=$('f-area').value;$('f-area').innerHTML=AREAS[c].map(a=>`<option>${esc(a)}</option>`).join('');if(AREAS[c].includes(cur))$('f-area').value=cur};
 $('f-city').addEventListener('change',setAreas);setAreas();
 $('f-date').value=today();
 
 /* ---------- routing ---------- */
-const views=['dashboard','issues','entry','records','actions'];
+const views=['dashboard','issues','initiatives','entry','records','actions'];
 const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'dashboard';views.forEach(x=>$('v-'+x).classList.toggle('on',x===v));$('filters').classList.toggle('on',v==='dashboard'||v==='issues');document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(v==='dashboard')requestAnimationFrame(drawCharts)};
 addEventListener('hashchange',route);
 
@@ -471,22 +538,28 @@ const call=async body=>{if(!KEY){askKey();throw new Error('no key')}
  if(!j.ok){if(j.error==='unauthorized'){try{localStorage.removeItem('carehub-key')}catch(e){}KEY='';askKey('That access code is not valid.')}throw new Error(j.error)}return j};
 const SL=Object.fromEntries(Object.entries(STAT).map(([k,v])=>[v.toLowerCase(),k]));
 const IL=Object.fromEntries(ISS.map(i=>[i.label,i.id]));
-const decRec=r=>({...r,status:SL[String(r.status).trim().toLowerCase()]||(String(r.status).trim()?String(r.status).trim().toLowerCase():''),issue:IL[r.issue]||r.issue||'',escalated:/^(yes|true|1|نعم)$/i.test(String(r.escalated).trim())});
-const encRec=r=>({...r,status:STAT[r.status]||r.status,issue:ISSM[r.issue]?.label||r.issue||'',department:deptOfCat(r.category)?.name||'',escalated:r.escalated?'Yes':''});
-const C={records:{},actions:{},plans:{},config:{}},S={};let loaded=false;
+const splitL=v=>String(v||'').split(/\s*;\s*/).filter(Boolean);
+const DN=Object.fromEntries(DEPTS.map(d=>[d.name.toLowerCase(),d.id])),dname=id=>DEPTS.find(d=>d.id===id)?.name||'',did=n=>DN[String(n||'').trim().toLowerCase()]||(DEPTS.some(d=>d.id===n)?n:'');
+const decRec=r=>({...r,phone:/^1\d{9}$/.test(String(r.phone).trim())?'0'+String(r.phone).trim():r.phone,status:SL[String(r.status).trim().toLowerCase()]||(String(r.status).trim()?String(r.status).trim().toLowerCase():''),issue:splitL(r.issue).map(l=>IL[l]||(ISSM[l]?l:'')).filter(Boolean).join('; '),escalated:/^(yes|true|1|نعم)$/i.test(String(r.escalated).trim())});
+const encRec=r=>({...r,status:STAT[r.status]||r.status,issue:issuesOf(r).map(i=>ISSM[i].label).join('; '),department:[...new Set(catsOf(r).map(c=>deptOfCat(c)?.name).filter(Boolean))].join('; '),escalated:r.escalated?'Yes':''});
+const decIni=i=>({...i,dept:did(i.dept),issue:IL[i.issue]||(ISSM[i.issue]?i.issue:'')});
+const encIni=i=>({...i,dept:dname(i.dept),issue:ISSM[i.issue]?.label||''});
+const C={records:{},actions:{},plans:{},config:{},initiatives:{}},S={};let loaded=false;
 const fire=c=>(S[c]||[]).forEach(([cb])=>cb({docs:Object.entries(C[c]).map(([id,d])=>({id,data:()=>d}))}));
 const pull=async()=>{if(!KEY){askKey();return}try{const d=(await call({action:'all'})).data;
  C.records=Object.fromEntries(d.records.filter(r=>r.id).map(r=>[r.id,decRec(r)]));
  C.actions=Object.fromEntries(d.actions.filter(a=>a.id).map(a=>[a.id,a]));
- C.plans=Object.fromEntries(d.plans.filter(p=>p.key).map(p=>[planId(p.key),p]));
+ C.plans=Object.fromEntries(d.plans.filter(p=>p.key).map(p=>[planId(p.key),{...p,dept:did(p.dept)}]));
+ C.initiatives=Object.fromEntries((d.initiatives||[]).filter(i=>i.id).map(i=>[i.id,decIni(i)]));
  C.config={heads:Object.fromEntries(d.heads.filter(h=>h.id).map(h=>[h.id,h.head]))};
- loaded=true;$('gate').classList.remove('on');['records','actions','plans','config'].forEach(fire);sync(true,'Live · Google Sheet · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}catch(e){if(KEY)sync(false,'Could not reach the sheet — retrying')}};
+ loaded=true;$('gate').classList.remove('on');['records','actions','plans','config','initiatives'].forEach(fire);sync(true,'Live · Google Sheet · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}catch(e){if(KEY)sync(false,'Could not reach the sheet — retrying')}};
 const gasDB={collection:c=>({onSnapshot:(cb,err)=>{(S[c]=S[c]||[]).push([cb,err]);if(loaded)fire(c)}}),
  doc:p=>({set:async d=>{const[c,id]=p.split('/');
   if(c==='config'){await call({action:'heads',heads:d});C.config.heads={...d}}
   else if(d.deleted){await call({action:'remove',c,id});delete C[c][id]}
   else if(c==='records'){await call({action:'upsert',c:'records',obj:encRec(d)});C.records[id]=d}
-  else if(c==='plans'){await call({action:'upsert',c:'plans',obj:{...d,issue:issueInfo(d.key).label}});C.plans[id]=d}
+  else if(c==='plans'){await call({action:'upsert',c:'plans',obj:{...d,dept:dname(d.dept),issue:issueInfo(d.key).label}});C.plans[id]=d}
+  else if(c==='initiatives'){await call({action:'upsert',c,obj:encIni(d)});C[c][id]=d}
   else{await call({action:'upsert',c,obj:d});C[c][id]=d}
   fire(c);setTimeout(pull,1500)}})};
 window.LOCALDB=false;
@@ -500,8 +573,9 @@ getDB().then(d=>{
  db=d;if(!db){clearTimeout(tmo);sync(false,'Read-only — sign in to save');return}
  db.collection('records').onSnapshot(snap=>{clearTimeout(tmo);over={};snap.docs.forEach(x=>over[x.id]=x.data());merge()},()=>{clearTimeout(tmo);sync(false,'Sync error')});
  db.collection('actions').onSnapshot(snap=>{overA={};snap.docs.forEach(x=>overA[x.id]=x.data());merge()},()=>{});
+ db.collection('initiatives').onSnapshot(snap=>{inits={};snap.docs.forEach(x=>{const d=x.data();if(!d.deleted)inits[x.id]=d});renderInits()},()=>{});
  db.collection('plans').onSnapshot(snap=>{plans={};snap.docs.forEach(x=>plans[x.id]=x.data());renderIssues()},()=>{});
- db.collection('config').onSnapshot(snap=>{const h=snap.docs.find(x=>x.id==='heads');heads=h?{...h.data()}:{};refreshCatSelects();renderHeads();if(!$('f-head').matches(':focus'))syncHead();merge()},()=>{});
+ db.collection('config').onSnapshot(snap=>{const h=snap.docs.find(x=>x.id==='heads');heads=h?{...h.data()}:{};refreshCatSelects();renderHeads();merge()},()=>{});
 });
 
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
@@ -517,8 +591,9 @@ const clearPreset=()=>press('#preset',null);
 $('d-from').addEventListener('change',e=>{F.from=e.target.value;clearPreset();renderAll()});
 $('d-to').addEventListener('change',e=>{F.to=e.target.value;clearPreset();renderAll()});
 $('d-svc').addEventListener('change',e=>{F.svc=e.target.value;renderAll()});
-$('d-reset').addEventListener('click',()=>{F.city=F.from=F.to=F.svc='';$('d-from').value=$('d-to').value=$('d-svc').value='';press('#cityseg',document.querySelector('#cityseg button'));press('#preset',document.querySelector('#preset button'));renderAll()});
-const filt=()=>recs.filter(r=>(!F.city||r.city===F.city)&&(!F.svc||r.service===F.svc)&&(!F.from||r.date>=F.from)&&(!F.to||r.date<=F.to));
+$('d-reset').addEventListener('click',()=>{F.city=F.from=F.to=F.svc='';F.field='date';$('d-field').value='date';$('d-from').value=$('d-to').value=$('d-svc').value='';press('#cityseg',document.querySelector('#cityseg button'));press('#preset',document.querySelector('#preset button'));renderAll()});
+const filt=()=>recs.filter(r=>(!F.city||r.city===F.city)&&(!F.svc||r.service===F.svc)&&(!F.from||dOf(r)>=F.from)&&(!F.to||(dOf(r)&&dOf(r)<=F.to)));
+$('d-field').addEventListener('change',e=>{F.field=e.target.value;renderAll()});
 const stats=rs=>{const s=rs.filter(isSat).length,c=rs.filter(r=>r.status==='satisfied_comment').length,d=rs.filter(r=>r.status==='dissatisfied').length;return{s,c,d,n:s+d,rate:pct(s,s+d)}};
 const periodTxt=()=>F.from||F.to?`${F.from?fmtD(F.from):'start'} – ${F.to?fmtD(F.to):'latest'}`:'all time';
 
@@ -526,31 +601,31 @@ const periodTxt=()=>F.from||F.to?`${F.from?fmtD(F.from):'start'} – ${F.to?fmtD
 const bucket=s=>{if(G==='day')return s;if(G==='month')return s.slice(0,8)+'01';const d=pd(s),w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
 const nextB=s=>{if(G==='day')return addDay(s,1);if(G==='week')return addDay(s,7);const d=pd(s);d.setMonth(d.getMonth()+1);return iso(d)};
 const bLabel=s=>G==='month'?pd(s).toLocaleDateString('en-GB',{month:'short',year:'numeric'}):G==='week'?'w/c '+fmtD(s):fmtD(s);
-const bRange=rs=>{const d=rs.map(r=>r.date).filter(Boolean).sort();if(!d.length)return[];const out=[],end=bucket(d.at(-1));for(let x=bucket(d[0]);x<=end&&out.length<400;x=nextB(x))out.push(x);return out};
+const bRange=rs=>{const d=rs.map(r=>dOf(r)).filter(Boolean).sort();if(!d.length)return[];const out=[],end=bucket(d.at(-1));for(let x=bucket(d[0]);x<=end&&out.length<400;x=nextB(x))out.push(x);return out};
 
 /* ---------- dashboard ---------- */
 let R=[];
-const renderAll=()=>{renderDash();renderIssues();renderRecords();renderActions()};
+const renderAll=()=>{renderDash();renderIssues();renderRecords();renderActions();renderInits()};
 const renderDash=()=>{
  if(!ready)return;R=filt();
- const st=stats(R),comp=R.filter(r=>r.category),calls=R.filter(r=>r.status!=='deceased'),reach=pct(st.n,calls.length),escN=R.filter(r=>r.escalated).length;
- const cc={};comp.forEach(r=>cc[r.category]=(cc[r.category]||0)+1);
+ const st=stats(R),comp=R.filter(r=>catsOf(r).length),calls=R.filter(r=>r.status!=='deceased'),reach=pct(st.n,calls.length),escN=R.filter(r=>r.escalated).length;
+ const cc={};comp.forEach(r=>catsOf(r).forEach(c=>cc[c]=(cc[c]||0)+1));
  const top=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
- const dates=R.map(r=>r.date).filter(Boolean).sort();
+ const dates=R.map(r=>dOf(r)).filter(Boolean).sort();
  if(!R.length){$('headline').textContent='No calls match these filters';$('lede').textContent='';$('kpis').innerHTML=''}
  else{
   $('headline').innerHTML=`${p1(st.rate)}% of reached patients were satisfied${top?` — <b>${esc(top[0])}</b> drives ${p1(pct(top[1],comp.length))}% of complaints`:''}`;
-  $('lede').textContent=`${R.length} calls logged ${fmtD(dates[0])} – ${fmtD(dates.at(-1))}${F.city?' · '+F.city:' · Cairo & Alexandria'}${F.svc?' · '+F.svc:''}.`;
+  $('lede').textContent=`${R.length} calls · by ${FIELDN[F.field]} ${fmtD(dates[0])} – ${fmtD(dates.at(-1))}${F.city?' · '+F.city:' · Cairo & Alexandria'}${F.svc?' · '+F.svc:''}.`;
   const last=dates.at(-1),cut=addDay(last,-6),prev=addDay(last,-13);
-  const a=stats(R.filter(r=>r.date>=cut)),b=stats(R.filter(r=>r.date>=prev&&r.date<cut));
+  const a=stats(R.filter(r=>dOf(r)>=cut)),b=stats(R.filter(r=>dOf(r)>=prev&&dOf(r)<cut));
   const dl=(a.n&&b.n)?a.rate-b.rate:null;
   const ch=dl==null?'<small>Not enough data for a weekly change</small>':`<small class="${dl>=0?'up':'down'}">${dl>=0?'▲':'▼'} ${p1(Math.abs(dl))} pts vs previous 7 days</small>`;
   const k=[['main','Satisfaction rate',p1(st.rate)+'%',ch],['','Survey responses',st.n,`<small>${st.s} satisfied (${st.c} with comment) · ${st.d} dissatisfied</small>`],['','Complaints',comp.length,`<small>${p1(pct(comp.length,st.n||1))}% of responses</small>`],['','Reach rate',p1(reach)+'%',`<small>${calls.length-st.n} calls not answered</small>`],['','Escalated cases',escN,'<small>Need management follow-up</small>']];
   $('kpis').innerHTML=k.map(([c,l,v,s])=>`<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong>${s}</div>`).join('');
  }
- $('catsub').textContent=`${comp.length} complaints classified · each category under its department and head`;
+ $('catsub').textContent=`${comp.length} complaints classified · a complaint can sit in more than one category`;
  const cmax=Math.max(1,...Object.values(cc));
- $('b-cat').innerHTML=CATS.filter(c=>cc[c]).sort((a,b)=>cc[b]-cc[a]).map(c=>{const ca=comp.filter(r=>r.category===c&&r.city==='Cairo').length,al=cc[c]-ca;return`<div class="br"><span>${esc(c)}<span class="dh">${esc(deptLine(deptOfCat(c)))}</span></span><div class="tr" title="Cairo ${ca} · Alexandria ${al}"><b style="width:${ca/cmax*100}%;background:var(--cai)"></b><b style="width:${al/cmax*100}%;background:var(--alx)"></b></div><em>${cc[c]} <small>${p1(pct(cc[c],comp.length))}%</small></em></div>`}).join('')||'<p class="sub">No complaints in this selection.</p>';
+ $('b-cat').innerHTML=CATS.filter(c=>cc[c]).sort((a,b)=>cc[b]-cc[a]).map(c=>{const ca=comp.filter(r=>hasCat(r,c)&&r.city==='Cairo').length,al=cc[c]-ca;return`<div class="br"><span>${esc(c)}<span class="dh">${esc(deptLine(deptOfCat(c)))}</span></span><div class="tr" title="Cairo ${ca} · Alexandria ${al}"><b style="width:${ca/cmax*100}%;background:var(--cai)"></b><b style="width:${al/cmax*100}%;background:var(--alx)"></b></div><em>${cc[c]} <small>${p1(pct(cc[c],comp.length))}%</small></em></div>`}).join('')||'<p class="sub">No complaints in this selection.</p>';
  const oc={};R.forEach(r=>oc[r.status]=(oc[r.status]||0)+1);const om=Math.max(1,...Object.values(oc));
  const ocol={satisfied:'var(--sat)',satisfied_comment:'var(--satc)',dissatisfied:'var(--dis)',not_reached:'var(--peach)',call_back:'color-mix(in srgb,var(--peach) 55%,transparent)',wrong_number:'var(--mute)',deceased:'var(--mute)'};
  $('b-out').innerHTML=Object.keys(STAT).filter(k=>oc[k]).map(k=>`<div class="br"><span>${STAT[k]}</span><div class="tr"><b style="width:${oc[k]/om*100}%;background:${ocol[k]}"></b></div><em>${oc[k]} <small>${p1(pct(oc[k],R.length))}%</small></em></div>`).join('');
@@ -558,15 +633,15 @@ const renderDash=()=>{
  const grp=key=>{const g={};R.forEach(r=>{const k=r[key];if(!k)return;(g[k]=g[k]||[]).push(r)});return g};
  $('b-svc').innerHTML=splitRows(grp('service'));$('b-area').innerHTML=splitRows(grp('area'));
  const noArea=stats(R.filter(r=>!r.area)).n;$('areasub').textContent='Same view by branch area'+(noArea?` · ${noArea} Cairo responses have no area recorded (edit them in Records)`:'');
- const wdg={};R.forEach(r=>{if(r.date){const w=WD[pd(r.date).getDay()];(wdg[w]=wdg[w]||[]).push(r)}});
+ const wdg={};R.forEach(r=>{if(dOf(r)){const w=WD[pd(dOf(r)).getDay()];(wdg[w]=wdg[w]||[]).push(r)}});
  $('b-wd').innerHTML=WD.filter(w=>wdg[w]&&stats(wdg[w]).n).map(w=>{const s=stats(wdg[w]);return`<div class="br"><span>${w}</span><div class="tr"><b style="width:${s.rate}%;background:var(--sat)"></b><b style="width:${100-s.rate}%;background:var(--dis)"></b></div><em>${p1(s.rate)}% <small>n=${s.n}</small></em></div>`}).join('');
- const bs=bRange(R);const cnt=(b,c)=>comp.filter(r=>r.date&&bucket(r.date)===b&&r.category===c).length;
+ const bs=bRange(R);const cnt=(b,c)=>comp.filter(r=>dOf(r)&&bucket(dOf(r))===b&&hasCat(r,c)).length;
  const hm=Math.max(1,...bs.flatMap(b=>CATS.map(c=>cnt(b,c))));
  $('heatsub').textContent=`Complaints logged per ${G} — darker means more`;
  $('heat').innerHTML=`<tr><th>Category</th>${bs.map(b=>`<th>${esc(bLabel(b)).replace(' ','<br>')}</th>`).join('')}<th>Total</th></tr>`+CATS.filter(c=>cc[c]).map(c=>`<tr><th>${esc(c)}</th>${bs.map(b=>{const n=cnt(b,c),a=n/hm;return`<td style="background:${n?`color-mix(in srgb,var(--sat) ${15+a*85}%,transparent)`:'var(--soft)'};color:${a>.5?'#fff':'var(--ink)'}">${n||''}</td>`}).join('')}<td style="font-weight:800">${cc[c]}</td></tr>`).join('');
- const fd=R.filter(r=>r.status==='dissatisfied').sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8);
- $('feed').innerHTML=fd.map(r=>`<div class="fi"><div class="m"><b>${esc(fmtD(r.date))}</b><span class="chip ${esc(r.city)}">${esc(r.city)}</span>${r.area&&r.area!==r.city?`<span>${esc(r.area)}</span>`:''}<span>${esc(r.service)}</span>${r.category?`<span class="chip dis">${esc(r.category)}</span>`:''}${r.escalated?'<span class="esc">Escalated</span>':''}</div><p dir="auto">${esc(r.note)}</p></div>`).join('')||'<p class="sub">No dissatisfied patients in this selection.</p>';
- $('trendsub').textContent=`Survey responses per ${G} (bars) and the satisfaction rate (line)`;
+ const fd=R.filter(r=>r.status==='dissatisfied').sort((a,b)=>dOf(b).localeCompare(dOf(a))).slice(0,8);
+ $('feed').innerHTML=fd.map(r=>`<div class="fi"><div class="m"><b>${esc(fmtD(dOf(r)))}</b><span class="chip ${esc(r.city)}">${esc(r.city)}</span>${r.area&&r.area!==r.city?`<span>${esc(r.area)}</span>`:''}<span>${esc(r.service)}</span>${catsOf(r).map(c=>`<span class="chip dis">${esc(c)}</span>`).join('')}${r.escalated?'<span class="esc">Escalated</span>':''}</div><p dir="auto">${esc(r.note)}</p></div>`).join('')||'<p class="sub">No dissatisfied patients in this selection.</p>';
+ $('trendsub').textContent=`Survey responses per ${G} of ${FIELDN[F.field]} (bars) and the satisfaction rate (line)`;
  drawCharts();
 };
 
@@ -579,7 +654,7 @@ const xlab=(bs,x,H,m,W)=>{const lw=G==='day'?58:G==='week'?80:84;const step=Math
 const AX=`<style>.ax{font:12px Inter,sans-serif;fill:var(--mute)}.gl{stroke:var(--line)}</style>`;
 const hv=(bs,x,bw,m,H)=>bs.map((d,i)=>`<rect class="hv" x="${x(i)-bw/2}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" fill="transparent"/>`).join('');
 const hover=(svg,html)=>svg.querySelectorAll('.hv').forEach((r,i)=>{r.addEventListener('pointermove',e=>showTip(e,html(i)));r.addEventListener('pointerleave',hideTip)});
-const inB=(r,b)=>r.date&&bucket(r.date)===b;
+const inB=(r,b)=>dOf(r)&&bucket(dOf(r))===b;
 
 const drawTrend=()=>{const svg=$('c-trend');const{W,H,m}=frame(svg);if(!W)return;const bs=bRange(R);if(!bs.length){svg.innerHTML='';return}
  const D=bs.map(b=>({b,...stats(R.filter(r=>inB(r,b)))}));const tot=stats(R);
@@ -617,21 +692,24 @@ const drawCharts=()=>{if(!ready||!$('v-dashboard').classList.contains('on'))retu
 const ro=new ResizeObserver(()=>drawCharts());['c-trend','c-cum','c-calls'].forEach(i=>ro.observe($(i)));
 
 /* ---------- key issues ---------- */
-let TP=[],REP=[];const planOf=k=>{const s=plans[planId(k)],d=PLAN[k]||(k.startsWith('other:')?['شكاوى متنوعة لم تُصنَّف تحت مشكلة محددة','مراجعة تعليقات المرضى في Records وتصنيف كل شكوى تحت مشكلة محددة','1 week']:['','','']);return s?{reason:s.reason||'',solution:s.solution||'',time:s.time||'',saved:true}:{reason:d[0],solution:d[1],time:d[2],saved:false}};
+let TP=[],REP=[];const planOf=k=>{const s=plans[planId(k)],d=PLAN[k]||(k.startsWith('other:')?['شكاوى متنوعة لم تُصنَّف تحت مشكلة محددة','مراجعة تعليقات المرضى في Records وتصنيف كل شكوى تحت مشكلة محددة','1 week']:['','','']);return s?{reason:s.reason||'',solution:s.solution||'',time:s.time||'',priority:s.priority||'',dept:s.dept||'',saved:true}:{reason:d[0],solution:d[1],time:d[2],priority:'',dept:'',saved:false}};
+const OPEN=new Set();
 const priOf=(x,i,top)=>i===0?'Critical':x.score>=top*.5?'High':x.score>=top*.2?'Medium':'Low';
 let TPH=[];const bd=t=>`<bdi>${esc(t)}</bdi>`;
 const actsFor=(k,info)=>acts.filter(a=>a.issue===k||(!a.issue&&a.category===info.cat));
 const renderIssues=()=>{
- if(!ready)return;const rs=filt();const comp=rs.filter(r=>r.category);
- const dates=rs.map(r=>r.date).filter(Boolean).sort();const last=dates.at(-1)||today(),cut=addDay(last,-6),prev=addDay(last,-13);
- const g={};comp.forEach(r=>{const k=issueKey(r);(g[k]=g[k]||[]).push(r)});
- const list=Object.entries(g).map(([k,v])=>{const info=issueInfo(k);const recent=v.filter(r=>r.date>=cut).length,before=v.filter(r=>r.date>=prev&&r.date<cut).length,escN=v.filter(r=>r.escalated).length;
+ if(!ready)return;const rs=filt();const comp=rs.filter(r=>catsOf(r).length);
+ const dates=rs.map(r=>dOf(r)).filter(Boolean).sort();const last=dates.at(-1)||today(),cut=addDay(last,-6),prev=addDay(last,-13);
+ const g={};comp.forEach(r=>keysOf(r).forEach(k=>(g[k]=g[k]||[]).push(r)));
+ const list=Object.entries(g).map(([k,v])=>{const info=issueInfo(k);const recent=v.filter(r=>dOf(r)>=cut).length,before=v.filter(r=>dOf(r)>=prev&&dOf(r)<cut).length,escN=v.filter(r=>r.escalated).length;
   const ac=actsFor(k,info),open=ac.filter(a=>a.status!=='Done');const safety=info.dept?.safety||(info.cat==='Medical Services & Communication');
   let score=(v.length+2*recent+3*escN)*(safety?1.5:1)+(open.length?0:3);
   const cnt=(key)=>{const c={};v.forEach(r=>{if(r[key])c[r[key]]=(c[r[key]]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])[0]};
   return{k,info,v,n:v.length,recent,before,escN,ac,open,safety,score:Math.round(score*10)/10,city:cnt('city'),svc:cnt('service'),area:cnt('area')}}).sort((a,b)=>b.score-a.score||b.n-a.n);
  $('islede').textContent=`${comp.length} complaints · ${list.length} consolidated issues · ${F.city||'Cairo & Alexandria'} · ${periodTxt()}${F.svc?' · '+F.svc:''}. The most critical issue is picked automatically.`;
- const T=list[0];
+ const PRI={Critical:0,High:1,Medium:2,Low:3},top0=list[0]?.score||1;
+ REP=list.map((x,i)=>{const pl=planOf(x.k),auto=priOf(x,i,top0),pr=pl.priority||auto,d=pl.dept?DEPTS.find(z=>z.id===pl.dept):x.info.dept,hd=d&&d.id!=='multi'?head(d)||'':'Several departments';return{x,pl,pr,auto,d,dept:d?.name||'',hd}}).sort((a,b)=>PRI[a.pr]-PRI[b.pr]||b.x.score-a.x.score);
+ const T=REP[0]?.x,TD=REP[0]?.d;
  if(!T){$('crit').innerHTML='<div class="card"><p class="sub" style="margin:0">No complaints in this selection.</p></div>';$('rank').tBodies[0].innerHTML='';$('depts').innerHTML='';$('tp').innerHTML='';TP=[];return}
  const why=[`${T.n} complaints — ${p1(pct(T.n,comp.length))}% of all complaints in the selection`,
   `${T.recent} in the last 7 days${T.before||T.recent?` (${T.before} the 7 days before${T.recent>T.before?', rising':T.recent<T.before?', easing':', flat'})`:''}`,
@@ -639,26 +717,26 @@ const renderIssues=()=>{
   T.safety?'Patient-safety area (medical / nursing cleanliness)':null,
   T.open.length?`Action in place: ${T.open.map(a=>a.status+' — '+(a.owner||a.dept||'no owner')).join('; ')}`:'No open corrective action logged',
   T.svc?`Most affected service: ${T.svc[0]} (${T.svc[1]})`:null,T.city?`Mostly ${T.city[0]} (${T.city[1]} of ${T.n})`:null].filter(Boolean);
- const qs=T.v.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,2);
- $('crit').innerHTML=`<div class="crit"><div><span class="tag">Most critical issue</span><h2 dir="auto">${esc(T.info.label)}</h2><div class="who">${esc(T.info.cat)} · ${esc(deptLine(T.info.dept))}</div>
-  <div class="nums"><div><strong>${T.n}</strong><span>complaints</span></div><div><strong>${p1(pct(T.n,comp.length))}%</strong><span>of complaints</span></div><div><strong>${T.recent}</strong><span>last 7 days</span></div><div><strong>${T.escN}</strong><span>escalated</span></div></div></div>
-  <div><h4>Why it ranks first</h4><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${qs.map(r=>`<blockquote dir="auto">${esc(r.note)}<small dir="ltr">${esc(fmtD(r.date))} · ${esc(r.city)} · ${esc(r.service)}</small></blockquote>`).join('')}</div></div>`;
- const tpn=planOf(T.k);$('crit').firstElementChild.firstElementChild.insertAdjacentHTML('beforeend',`<div class="plan"><div><b>Reason</b><span dir="auto">${esc(tpn.reason||'Not set yet')}</span></div><div><b>Solution</b><span dir="auto">${esc(tpn.solution||'Not set yet')}</span></div><div><b>Time needed · Head responsible</b><span dir="auto">${esc(tpn.time||'—')} · ${esc(T.info.dept&&T.info.dept.id!=='multi'?head(T.info.dept)||'head not set':'several departments')}</span></div></div>`);
- REP=list.map((x,i)=>{const pl=planOf(x.k),pr=priOf(x,i,T.score),d=x.info.dept,hd=d&&d.id!=='multi'?head(d)||'':'Several departments';return{x,pl,pr,dept:d?.name||'',hd}});
- $('rank').tBodies[0].innerHTML=REP.map(({x,pl,pr,dept,hd},i)=>{const tr=x.recent>x.before?`<span class="up2">▲ ${x.recent}</span>`:x.recent<x.before?`<span class="dn2">▼ ${x.recent}</span>`:`${x.recent}`;
-  return`<tr class="${i===0?'crit-row':''}"><td><span class="pri ${pr}">${pr}</span><span class="scn">#${i+1} · score ${x.score}</span></td>
+ const qs=T.v.slice().sort((a,b)=>dOf(b).localeCompare(dOf(a))).slice(0,2);
+ $('crit').innerHTML=`<div class="crit"><div><span class="tag">Most critical issue</span><h2 dir="auto">${esc(T.info.label)}</h2><div class="who">${esc(T.info.cat)} · ${esc(deptLine(TD))}</div>
+  <div class="nums"><div><strong>${T.n}</strong><span>complaints</span></div><div><strong>${p1(pct(T.n,comp.length))}%</strong><span>of complaints</span></div><div><strong>${T.recent}</strong><span>last 7 days</span></div><div><strong>${T.escN}</strong><span>escalated</span></div></div><button class="btn sm" style="margin-top:14px;background:var(--peach);color:#0b2a4c" data-cases="${esc(T.k)}" data-go="1">View the ${T.n} cases</button></div>
+  <div><h4>Why it ranks first</h4><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${qs.map(r=>`<blockquote dir="auto">${esc(r.note)}<small dir="ltr">${esc(fmtD(dOf(r)))} · ${esc(r.city)} · ${esc(r.service)}</small></blockquote>`).join('')}</div></div>`;
+ const tpn=planOf(T.k);$('crit').firstElementChild.firstElementChild.insertAdjacentHTML('beforeend',`<div class="plan"><div><b>Reason</b><span dir="auto">${esc(tpn.reason||'Not set yet')}</span></div><div><b>Solution</b><span dir="auto">${esc(tpn.solution||'Not set yet')}</span></div><div><b>Time needed · Head responsible</b><span dir="auto">${esc(tpn.time||'—')} · ${esc(TD&&TD.id!=='multi'?head(TD)||'head not set':'several departments')}</span></div></div>`);
+ $('rank').tBodies[0].innerHTML=REP.map(({x,pl,pr,auto,dept,hd},i)=>{const tr=x.recent>x.before?`<span class="up2">▲ ${x.recent}</span>`:x.recent<x.before?`<span class="dn2">▼ ${x.recent}</span>`:`${x.recent}`;
+  return`<tr class="${i===0?'crit-row':''}"><td><span class="pri ${pr}">${pr}</span><span class="scn">#${i+1} · score ${x.score}${pl.priority?' · set manually':''}</span></td>
   <td class="tx" dir="auto"><b>${esc(x.info.label)}</b><span class="ev" dir="ltr">${x.n} complaints (${p1(pct(x.n,comp.length))}%) · last 7 days ${tr} vs ${x.before}${x.escN?` · ${x.escN} escalated`:''}${x.svc?` · mostly ${esc(x.svc[0])}`:''}</span></td>
   <td class="tx" dir="auto">${esc(pl.reason)||'<span style="color:var(--mute)">Not set</span>'}${pl.reason&&!pl.saved?'<br><span class="sug">Suggested</span>':''}</td>
   <td class="tx" dir="auto">${esc(pl.solution)||'<span style="color:var(--mute)">Not set</span>'}${pl.solution&&!pl.saved?'<br><span class="sug">Suggested</span>':''}</td>
   <td>${esc(dept)}<span class="ev">${esc(x.info.cat)}</span></td><td>${hd?esc(hd):'<span class="up2">Not set</span>'}</td><td style="white-space:nowrap"><b>${esc(pl.time||'—')}</b></td>
-  <td><div class="ab"><button data-plan="${esc(x.k)}">Edit</button></div></td></tr>`}).join('');
- $('depts').innerHTML=DEPTS.map(d=>{const v=comp.filter(r=>deptOfCat(issueInfo(issueKey(r)).cat)?.id===d.id);if(!v.length)return'';const tops=list.filter(x=>x.info.dept?.id===d.id);const oa=acts.filter(a=>d.cats.includes(a.category)&&a.status!=='Done').length;
+  <td><div class="ab"><button data-cases="${esc(x.k)}" aria-expanded="${OPEN.has(x.k)}">${OPEN.has(x.k)?'Hide':'Show'} ${x.n}</button></div></td>
+  <td><div class="ab"><button data-plan="${esc(x.k)}">Edit</button></div></td></tr>${OPEN.has(x.k)?`<tr class="cases"><td colspan="9"><div class="cl">${x.v.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(r=>`<div class="ci"><small>${esc(fmtD(r.date))}</small><div><b dir="auto">${esc(r.name)}</b> <small>· ${esc(r.city)} · ${esc(r.service)}${r.escalated?' · <span class="esc">Escalated</span>':''}</small><p dir="auto">${esc(r.note)}</p></div><div class="ab"><button data-e="${esc(r.id)}">Edit</button></div></div>`).join('')}</div></td></tr>`:''}`}).join('');
+ $('depts').innerHTML=DEPTS.map(d=>{const v=comp.filter(r=>keysOf(r).some(k=>{const pl=planOf(k);return(pl.dept?pl.dept:issueInfo(k).dept?.id)===d.id}));if(!v.length)return'';const tops=REP.filter(o=>o.d?.id===d.id).map(o=>o.x);const oa=acts.filter(a=>d.cats.includes(a.category)&&a.status!=='Done').length;
   return`<div class="dc"><b>${esc(d.name)}</b><span class="h">${esc(head(d)||'Head not set')}</span><strong>${v.length} <small style="font:500 13px Inter;color:var(--mute)">complaints · ${p1(pct(v.length,comp.length))}%</small></strong><p class="ar" dir="auto">Top: ${esc(tops[0]?.info.label||'—')}</p><p>${oa} open action${oa===1?'':'s'}</p></div>`}).join('');
  const st=stats(rs);
  const L=x=>x.info.label,noAct=list.filter(x=>!x.open.length).slice(0,3),escs=rs.filter(r=>r.escalated);
  const items=[[`Satisfaction ${p1(st.rate)}% (${st.s} of ${st.n} reached patients) — ${comp.length} complaints, ${periodTxt()}${F.city?', '+F.city:''}.`,null],
-  [`Most critical: `,T,` — ${T.n} complaints (${p1(pct(T.n,comp.length))}%), owner ${deptLine(T.info.dept)}${T.open.length?'':'; no corrective action yet'}.`],
-  ...list.slice(1,4).map(x=>['',x,` — ${x.n} complaints, ${x.recent} in the last 7 days (${deptLine(x.info.dept)}).`]),
+  [`Most critical: `,T,` — ${T.n} complaints (${p1(pct(T.n,comp.length))}%), owner ${deptLine(TD)}${T.open.length?'':'; no corrective action yet'}.`],
+  ...REP.slice(1,4).map(o=>['',o.x,` — ${o.pr} priority, ${o.x.n} complaints, ${o.x.recent} in the last 7 days (${deptLine(o.d)}).`]),
   ...(noAct.length?[['Issues with no open action: ',noAct,'.']]:[]),
   ...(escs.length?[[`${escs.length} escalated case${escs.length>1?'s':''} to review.`,null]]:[])];
  const mid=(m,f)=>m==null?'':Array.isArray(m)?m.map(f).join(' | '):f(m);
@@ -666,13 +744,18 @@ const renderIssues=()=>{
  $('tp').innerHTML=items.map(([a,m,b])=>`<li dir="ltr">${esc(a)}${mid(m,x=>bd(L(x)))}${esc(b||'')}</li>`).join('');
 };
 $('copytp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(TP.map((t,i)=>`${i+1}. ${t}`).join('\n'));toast('Talking points copied')}catch(e){toast('Copy was blocked — select the text instead')}});
-const repRows=()=>[['Priority','Problem','Evidence','Reason','Solution','Department','Head responsible','Time needed'],...REP.map(({x,pl,pr,dept,hd})=>[pr,x.info.label,`${x.n} complaints, ${x.recent} in last 7 days${x.escN?', '+x.escN+' escalated':''}`,pl.reason,pl.solution,dept,hd,pl.time])];
+const repRows=()=>[['Priority','Problem','Evidence','Reason','Solution','Department','Head responsible','Time needed','Cases'],...REP.map(({x,pl,pr,dept,hd})=>[pr,x.info.label,`${x.n} complaints, ${x.recent} in last 7 days${x.escN?', '+x.escN+' escalated':''}`,pl.reason,pl.solution,dept,hd,pl.time,x.v.map(r=>r.name+' ('+fmtD(r.date)+')').join('; ')])];
 $('copyrep').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(repRows().map(r=>r.map(c=>String(c??'').replace(/[\t\n]+/g,' ')).join('\t')).join('\n'));toast('Report copied — paste into Excel or Word')}catch(e){toast('Copy was blocked')}});
 $('csvrep').addEventListener('click',async()=>{if(!dl)return toast('Download is not available here');const csv='\ufeff'+repRows().map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\n');try{await dl.save({filename:'carehub-issues-report-'+today()+'.csv',data:new Blob([csv],{type:'text/csv'})})}catch(e){}});
 let pKey=null;
-$('rank').addEventListener('click',e=>{const b=e.target.closest('button[data-plan]');if(!b)return;pKey=b.dataset.plan;const pl=planOf(pKey);$('pdlgt').textContent=issueInfo(pKey).label;$('p-reason').value=pl.reason;$('p-sol').value=pl.solution;$('p-time').value=pl.time;$('pdlg').showModal()});
+const issueClick=e=>{const c=e.target.closest('button[data-cases]');if(c){const k=c.dataset.cases;if(c.dataset.go)OPEN.add(k);else OPEN.has(k)?OPEN.delete(k):OPEN.add(k);renderIssues();if(c.dataset.go)document.querySelector(`#rank button[data-cases="${CSS.escape(k)}"]`)?.scrollIntoView({block:'center'});return}
+ const ed=e.target.closest('button[data-e]');if(ed){const r=recs.find(x=>x.id===ed.dataset.e);if(r)loadForm(r);return}
+ const b=e.target.closest('button[data-plan]');if(!b)return;pKey=b.dataset.plan;const pl=planOf(pKey),o=REP.find(z=>z.x.k===pKey);$('pdlgt').textContent=issueInfo(pKey).label;$('p-reason').value=pl.reason;$('p-sol').value=pl.solution;$('p-time').value=pl.time;
+ $('p-pri').innerHTML=`<option value="">Automatic (${o?o.auto:'—'})</option>`+['Critical','High','Medium','Low'].map(x=>`<option>${x}</option>`).join('');$('p-pri').value=pl.priority;
+ const ad=issueInfo(pKey).dept;$('p-dept').innerHTML=`<option value="">Automatic (${esc(ad?.name||'—')})</option>`+DEPTS.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');$('p-dept').value=pl.dept;$('pdlg').showModal()};
+$('rank').addEventListener('click',issueClick);$('crit').addEventListener('click',issueClick);
 $('pcancel').addEventListener('click',()=>$('pdlg').close());
-$('psave').addEventListener('click',async()=>{if(!db){toast('Sign in to save');return}const d={key:pKey,reason:$('p-reason').value.trim(),solution:$('p-sol').value.trim(),time:$('p-time').value,updatedAt:new Date().toISOString()};try{await db.doc('plans/'+planId(pKey)).set(d);$('pdlg').close();toast('Plan saved')}catch(e){toast('Could not save')}});
+$('psave').addEventListener('click',async()=>{if(!db){toast('Sign in to save');return}const d={key:pKey,reason:$('p-reason').value.trim(),solution:$('p-sol').value.trim(),time:$('p-time').value,priority:$('p-pri').value,dept:$('p-dept').value,updatedAt:new Date().toISOString()};try{await db.doc('plans/'+planId(pKey)).set(d);$('pdlg').close();toast('Plan saved')}catch(e){toast('Could not save')}});
 const renderHeads=()=>{$('heads').innerHTML=DEPTS.filter(d=>d.id!=='multi').map(d=>`<label>${esc(d.name)} <small>${esc(d.cats.join(', '))}</small><input id="h-${d.id}" dir="auto" value="${esc(head(d))}" placeholder="Name of head responsible"></label>`).join('')};
 renderHeads();
 $('saveheads').addEventListener('click',async()=>{if(!db)return toast('Sign in to save');const h={};DEPTS.filter(d=>d.id!=='multi').forEach(d=>h[d.id]=$('h-'+d.id).value.trim());try{await db.doc('config/heads').set(h);toast('Heads saved')}catch(e){toast('Could not save')}});
@@ -680,41 +763,43 @@ $('saveheads').addEventListener('click',async()=>{if(!db)return toast('Sign in t
 /* ---------- entry form ---------- */
 let editId=null;
 const statusVal=()=>document.querySelector('input[name=st]:checked')?.value||'';
-const clearForm=()=>{$('form').reset();$('f-date').value=today();setAreas();refreshCatSelects();$('f-issue').innerHTML=issueOptions('');syncHead();editId=null;$('editnote').classList.remove('on');$('ftitle').textContent='Log a follow-up call';$('save').textContent='Save entry';$('ferr').textContent=''};
+const clearForm=()=>{$('form').reset();$('f-date').value=today();setAreas();renderCatChecks();renderIssueChecks([]);renderHeadInputs();editId=null;$('editnote').classList.remove('on');$('ftitle').textContent='Log a follow-up call';$('save').textContent='Save entry';$('ferr').textContent=''};
 $('clear').addEventListener('click',clearForm);
-const loadForm=r=>{editId=r.id;$('f-date').value=r.date||'';$('f-city').value=r.city;setAreas();if(r.area)$('f-area').value=r.area;$('f-name').value=r.name||'';$('f-phone').value=r.phone||'';$('f-service').value=SVCS.includes(r.service)?r.service:'Other';$('f-svcraw').value=r.serviceRaw||'';$('f-adm').value=r.admission||'';$('f-dis').value=r.discharge||'';document.querySelectorAll('input[name=st]').forEach(x=>x.checked=x.value===r.status);$('f-cat').value=r.category||'';$('f-issue').innerHTML=issueOptions(r.category||'');$('f-issue').value=r.issue||'';syncHead();$('f-staff').value=r.staff||'';$('f-note').value=r.note||'';$('f-esc').checked=!!r.escalated;
+const loadForm=r=>{editId=r.id;$('f-date').value=r.date||'';$('f-city').value=r.city;setAreas();if(r.area)$('f-area').value=r.area;$('f-name').value=r.name||'';$('f-phone').value=r.phone||'';$('f-service').value=SVCS.includes(r.service)?r.service:'Other';$('f-svcraw').value=r.serviceRaw||'';$('f-adm').value=r.admission||'';$('f-dis').value=r.discharge||'';document.querySelectorAll('input[name=st]').forEach(x=>x.checked=x.value===r.status);const rc=new Set(catsOf(r));document.querySelectorAll('#f-cats input').forEach(x=>x.checked=rc.has(x.value));renderIssueChecks(issuesOf(r));$('f-heads').innerHTML='';renderHeadInputs();$('f-staff').value=r.staff||'';$('f-note').value=r.note||'';$('f-esc').checked=!!r.escalated;
  $('editnote').textContent='Editing the record for '+r.name+(r.city==='Cairo'&&!r.area?' — this record had no area, choose one before saving':'')+' — save to update it, or Clear to start a new entry.';$('editnote').classList.add('on');$('ftitle').textContent='Edit call record';$('save').textContent='Update entry';location.hash='entry';scrollTo(0,0)};
 $('save').addEventListener('click',async()=>{
  const st=statusVal();$('ferr').textContent='';
  if(!$('f-name').value.trim())return $('ferr').textContent='Add the patient name.';
  if(!$('f-date').value)return $('ferr').textContent='Add the survey date.';
  if(!st)return $('ferr').textContent='Choose the call outcome.';
- if(st==='dissatisfied'&&!$('f-cat').value)return $('ferr').textContent='Pick a complaint category for a dissatisfied patient.';
+ const cats=selCats(),anyMulti=cats.some(c=>deptOfCat(c)?.id==='multi'),iss=[...document.querySelectorAll('#f-issues input:checked')].map(x=>x.value).filter(i=>anyMulti||cats.includes(ISSM[i]?.cat));
+ if(st==='dissatisfied'&&!cats.length)return $('ferr').textContent='Pick at least one complaint category for a dissatisfied patient.';
  if(st==='satisfied_comment'&&!$('f-note').value.trim())return $('ferr').textContent='Write the patient\'s comment.';
  if(!db)return $('ferr').textContent='Saving needs you to be signed in to Claude.';
  const id=editId||('new-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
- const rec={id,city:$('f-city').value,area:$('f-area').value,date:$('f-date').value,admission:$('f-adm').value,discharge:$('f-dis').value,name:$('f-name').value.trim(),phone:$('f-phone').value.trim(),service:$('f-service').value,serviceRaw:$('f-svcraw').value.trim(),status:st,category:$('f-cat').value,issue:$('f-cat').value?$('f-issue').value:'',note:$('f-note').value.trim(),staff:$('f-staff').value.trim(),escalated:$('f-esc').checked,updatedAt:new Date().toISOString()};
+ const rec={id,city:$('f-city').value,area:$('f-area').value,date:$('f-date').value,admission:$('f-adm').value,discharge:$('f-dis').value,name:$('f-name').value.trim(),phone:$('f-phone').value.trim(),service:$('f-service').value,serviceRaw:$('f-svcraw').value.trim(),status:st,category:cats.join('; '),issue:iss.join('; '),note:$('f-note').value.trim(),staff:$('f-staff').value.trim(),escalated:$('f-esc').checked,updatedAt:new Date().toISOString()};
  $('save').disabled=true;
- const hd=deptOfCat(rec.category),hv=$('f-head').value.trim();
- if(hd&&hd.id!=='multi'&&hv&&hv!==head(hd)){try{await db.doc('config/heads').set({...Object.fromEntries(DEPTS.filter(d=>d.id!=='multi').map(d=>[d.id,head(d)])),[hd.id]:hv})}catch(e){}}
+ const ch={};document.querySelectorAll('#f-heads input').forEach(x=>{const d=DEPTS.find(z=>z.id===x.dataset.dept),v=x.value.trim();if(d&&v&&v!==head(d))ch[d.id]=v});
+ if(Object.keys(ch).length){try{await db.doc('config/heads').set({...Object.fromEntries(DEPTS.filter(d=>d.id!=='multi').map(d=>[d.id,head(d)])),...ch})}catch(e){}}
  try{await db.doc('records/'+id).set(rec);toast(editId?'Record updated':'Entry saved');clearForm()}catch(e){$('ferr').textContent='Could not save: '+(e?.message||'try again')}
  $('save').disabled=false;
 });
 
 /* ---------- records ---------- */
 let shown=50,delId=null;
-const rf=()=>{const q=$('r-q').value.trim().toLowerCase(),c=$('r-city').value,s=$('r-status').value,k=$('r-cat').value;return recs.filter(r=>(!c||r.city===c)&&(!s||r.status===s)&&(!k||r.category===k)&&(!q||[r.name,r.phone,r.note,r.staff].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id.localeCompare(a.id))};
-const issueLabel=r=>{const k=issueKey(r);return k&&ISSM[k]?ISSM[k].label:''};
-const renderRecords=()=>{if(!ready)return;const L=rf();$('r-count').textContent=`${L.length} records${L.length>shown?` · showing ${shown}`:''}`;
- $('rtable').tBodies[0].innerHTML=L.slice(0,shown).map(r=>`<tr><td>${esc(fmtD(r.date))}</td><td><span class="chip ${esc(r.city)}">${esc(r.city)}</span><br><small>${esc(r.area&&r.area!==r.city?r.area:r.city==='Cairo'&&!r.area?'No area':'')}</small></td><td dir="auto"><b>${esc(r.name)}</b><br><small>${esc(r.phone)}</small>${r.escalated?' <span class="esc">Escalated</span>':''}</td><td>${esc(r.service)}</td><td><span class="chip ${isSat(r)?'sat':r.status==='dissatisfied'?'dis':''}">${STAT[r.status]||esc(r.status)}</span></td><td>${esc(r.category)}${issueLabel(r)?`<br><small class="ar" dir="auto">${esc(issueLabel(r))}</small>`:''}</td><td class="n" dir="auto">${esc(r.note)}</td><td><div class="ab"><button data-e="${esc(r.id)}">Edit</button><button data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('');
+const rf=()=>{const q=$('r-q').value.trim().toLowerCase(),c=$('r-city').value,s=$('r-status').value,k=$('r-cat').value,df=$('r-df').value,fr=$('r-from').value,to=$('r-to').value;return recs.filter(r=>(!c||r.city===c)&&(!s||r.status===s)&&(!k||hasCat(r,k))&&(!fr||(r[df]||'')>=fr)&&(!to||(r[df]&&r[df]<=to))&&(!q||[r.name,r.phone,r.note,r.staff].join(' ').toLowerCase().includes(q))).sort((a,b)=>(b[df]||'').localeCompare(a[df]||'')||b.id.localeCompare(a.id))};
+const issueLabel=r=>issuesOf(r).map(i=>ISSM[i].label).join(' · ');
+const renderRecords=()=>{if(!ready)return;const L=rf();const dfl={date:'survey date',admission:'admission date',discharge:'discharge date'}[$('r-df').value];$('r-count').textContent=`${L.length} records${$('r-from').value||$('r-to').value?` · by ${dfl}${$('r-from').value?' from '+fmtD($('r-from').value):''}${$('r-to').value?' to '+fmtD($('r-to').value):''}`:''}${L.length>shown?` · showing ${shown}`:''}`;
+ $('rtable').tBodies[0].innerHTML=L.slice(0,shown).map(r=>`<tr><td style="white-space:nowrap">${esc(fmtD(r.date))}</td><td style="white-space:nowrap">${esc(fmtD(r.admission))||'<small>—</small>'}</td><td style="white-space:nowrap">${esc(fmtD(r.discharge))||'<small>—</small>'}</td><td><span class="chip ${esc(r.city)}">${esc(r.city)}</span><br><small>${esc(r.area&&r.area!==r.city?r.area:r.city==='Cairo'&&!r.area?'No area':'')}</small></td><td dir="auto"><b>${esc(r.name)}</b><br><small>${esc(r.phone)}</small>${r.escalated?' <span class="esc">Escalated</span>':''}</td><td>${esc(r.service)}</td><td><span class="chip ${isSat(r)?'sat':r.status==='dissatisfied'?'dis':''}">${STAT[r.status]||esc(r.status)}</span></td><td>${catsOf(r).map(esc).join('<br>')}${issueLabel(r)?`<br><small class="ar" dir="auto">${esc(issueLabel(r))}</small>`:''}</td><td class="n" dir="auto">${esc(r.note)}</td><td><div class="ab"><button data-e="${esc(r.id)}">Edit</button><button data-d="${esc(r.id)}">Delete</button></div></td></tr>`).join('');
  $('more').style.display=L.length>shown?'':'none'};
-['r-q','r-city','r-status','r-cat'].forEach(i=>$(i).addEventListener('input',()=>{shown=50;renderRecords()}));
+['r-q','r-city','r-status','r-cat','r-df','r-from','r-to'].forEach(i=>$(i).addEventListener('input',()=>{shown=50;renderRecords()}));
+$('r-clear').addEventListener('click',()=>{$('r-from').value=$('r-to').value='';shown=50;renderRecords()});
 $('more').addEventListener('click',()=>{shown+=50;renderRecords()});
 $('rtable').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=recs.find(x=>x.id===(b.dataset.e||b.dataset.d));if(!r)return;
  if(b.dataset.e)loadForm(r);else{delId=r.id;$('dlgtxt').textContent=`${r.name} · ${fmtD(r.date)} · ${STAT[r.status]||''}`;$('dlg').showModal()}});
 $('dlgno').addEventListener('click',()=>$('dlg').close());
 $('dlgok').addEventListener('click',async()=>{$('dlg').close();if(!db)return toast('Sign in to delete');try{await db.doc('records/'+delId).set({id:delId,deleted:true,updatedAt:new Date().toISOString()});toast('Record deleted')}catch(e){toast('Could not delete')}});
-const toCSV=L=>{const cols=['date','city','area','name','phone','service','serviceRaw','status','category','department','head','issue','note','staff','escalated','admission','discharge'];return '\ufeff'+cols.join(',')+'\n'+L.map(r=>{const d=deptOfCat(r.category);const row={...r,status:STAT[r.status]||r.status,department:d?.name||'',head:d?head(d):'',issue:issueLabel(r)};return cols.map(c=>'"'+String(row[c]??'').replace(/"/g,'""')+'"').join(',')}).join('\n')};
+const toCSV=L=>{const cols=['date','city','area','name','phone','service','serviceRaw','status','category','department','head','issue','note','staff','escalated','admission','discharge'];return '\ufeff'+cols.join(',')+'\n'+L.map(r=>{const ds=[...new Set(catsOf(r).map(c=>deptOfCat(c)).filter(Boolean))];const row={...r,category:catsOf(r).join('; '),status:STAT[r.status]||r.status,department:ds.map(d=>d.name).join('; '),head:ds.map(d=>head(d)).filter(Boolean).join('; '),issue:issuesOf(r).map(i=>ISSM[i].label).join('; ')};return cols.map(c=>'"'+String(row[c]??'').replace(/"/g,'""')+'"').join(',')}).join('\n')};
 let dl=null;const getDL=()=>Promise.resolve({save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}});
 getDL().then(d=>{dl=d;if(!d)$('csv').style.display='none'});
 $('csv').addEventListener('click',async()=>{if(!dl)return;try{await dl.save({filename:'carehub-calls-'+today()+'.csv',data:new Blob([toCSV(rf())],{type:'text/csv'})})}catch(e){}});
@@ -722,7 +807,7 @@ $('csv').addEventListener('click',async()=>{if(!dl)return;try{await dl.save({fil
 /* ---------- actions ---------- */
 let aEdit=null;
 const renderActions=()=>{if(!ready)return;const col={Open:'var(--dis)','In progress':'var(--peach)',Done:'var(--sat)'};
- $('alist').innerHTML=acts.map(a=>{const n=a.category?recs.filter(r=>r.category===a.category&&(!a.issue||r.issue===a.issue)).length:0;const il=a.issue&&ISSM[a.issue]?ISSM[a.issue].label:'';return`<div class="fi" style="border-inline-start-color:${col[a.status]||'var(--mute)'}"><div class="m"><b>${esc(a.status||'Open')}</b><span>${esc(a.dept)}</span><span>${esc(a.owner)}</span>${a.due?`<span>Due ${esc(fmtD(a.due))}</span>`:''}${a.category?`<span class="chip">${esc(a.category)} · ${n} complaints</span>`:''}</div>${il?`<p class="ar" dir="auto" style="color:var(--mute);font-size:13px">${esc(il)}</p>`:''}<p dir="auto" style="font-weight:700">${esc(a.problem)}</p>${a.corrective?`<p dir="auto"><small style="color:var(--mute)">Corrective:</small> ${esc(a.corrective)}</p>`:''}${a.preventive?`<p dir="auto"><small style="color:var(--mute)">Preventive:</small> ${esc(a.preventive)}</p>`:''}<div class="ab" style="margin-top:8px"><button data-ae="${esc(a.id)}">Edit</button><button data-ad="${esc(a.id)}">Remove</button></div></div>`}).join('')||'<p class="sub">No actions yet.</p>'};
+ $('alist').innerHTML=acts.map(a=>{const n=a.category?recs.filter(r=>hasCat(r,a.category)&&(!a.issue||issuesOf(r).includes(a.issue))).length:0;const il=a.issue&&ISSM[a.issue]?ISSM[a.issue].label:'';return`<div class="fi" style="border-inline-start-color:${col[a.status]||'var(--mute)'}"><div class="m"><b>${esc(a.status||'Open')}</b><span>${esc(a.dept)}</span><span>${esc(a.owner)}</span>${a.due?`<span>Due ${esc(fmtD(a.due))}</span>`:''}${a.category?`<span class="chip">${esc(a.category)} · ${n} complaints</span>`:''}</div>${il?`<p class="ar" dir="auto" style="color:var(--mute);font-size:13px">${esc(il)}</p>`:''}<p dir="auto" style="font-weight:700">${esc(a.problem)}</p>${a.corrective?`<p dir="auto"><small style="color:var(--mute)">Corrective:</small> ${esc(a.corrective)}</p>`:''}${a.preventive?`<p dir="auto"><small style="color:var(--mute)">Preventive:</small> ${esc(a.preventive)}</p>`:''}<div class="ab" style="margin-top:8px"><button data-ae="${esc(a.id)}">Edit</button><button data-ad="${esc(a.id)}">Remove</button></div></div>`}).join('')||'<p class="sub">No actions yet.</p>'};
 const aclear=()=>{$('aform').reset();refreshCatSelects();$('a-issue').innerHTML=issueOptions('');aEdit=null;$('atitle').textContent='Add an action';$('asave').textContent='Save action'};
 $('aclear').addEventListener('click',aclear);
 $('alist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=acts.find(x=>x.id===(b.dataset.ae||b.dataset.ad));if(!a)return;
@@ -732,8 +817,47 @@ $('asave').addEventListener('click',async()=>{if(!$('a-problem').value.trim())re
  const id=aEdit||'act-'+Date.now().toString(36);const a={id,problem:$('a-problem').value.trim(),category:$('a-cat').value,issue:$('a-cat').value?$('a-issue').value:'',dept:$('a-dept').value.trim(),owner:$('a-owner').value.trim(),status:$('a-status').value,due:$('a-due').value,corrective:$('a-corr').value.trim(),preventive:$('a-prev').value.trim()};
  try{await db.doc('actions/'+id).set(a);toast('Action saved');aclear()}catch(_){toast('Could not save')}});
 
+/* ---------- initiatives ---------- */
+const EFF=['Excellent','Good','Fair','Poor','Not measured yet'],IST=['Planned','In progress','Done','On hold'];
+$('in-dept').innerHTML+=DEPTS.filter(d=>d.id!=='multi').map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
+$('in-deptf').innerHTML=DEPTS.filter(d=>d.id!=='multi').map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('');
+$('in-eff').innerHTML+=EFF.map(x=>`<option>${x}</option>`).join('');$('in-effl').innerHTML=EFF.map(x=>`<option>${x}</option>`).join('');$('in-effl').value='Not measured yet';
+$('in-st').innerHTML+=IST.map(x=>`<option>${x}</option>`).join('');$('in-status').innerHTML=IST.map(x=>`<option>${x}</option>`).join('');
+$('in-cat').addEventListener('change',()=>{$('in-issue').innerHTML=issueOptions($('in-cat').value)});
+const fillHead=()=>{const d=DEPTS.find(x=>x.id===$('in-deptf').value);if(d&&!$('in-head').dataset.touched)$('in-head').value=head(d)};
+$('in-deptf').addEventListener('change',fillHead);$('in-head').addEventListener('input',()=>$('in-head').dataset.touched='1');fillHead();
+const impact=i=>{if(!i.start||!i.category)return null;const linked=recs.filter(r=>hasCat(r,i.category)&&(!i.issue||issuesOf(r).includes(i.issue))&&r.date);
+ const lastD=recs.map(r=>r.date).filter(Boolean).sort().at(-1)||today();const endD=lastD>today()?today():lastD;
+ const firstD=recs.map(r=>r.date).filter(Boolean).sort()[0]||i.start,bStart=addDay(i.start,-28)>firstD?addDay(i.start,-28):firstD,bWeeks=(pd(i.start)-pd(bStart))/864e5/7;if(bWeeks<1)return{before:null,after:null,weeks:0,nobase:true};
+ const before=linked.filter(r=>r.date>=bStart&&r.date<i.start).length/bWeeks;
+ const days=Math.max(0,(pd(endD)-pd(i.start))/864e5+1);if(days<7)return{before,after:null,weeks:days/7};
+ const after=linked.filter(r=>r.date>=i.start&&r.date<=endD).length/(days/7);
+ const ch=before?(after-before)/before*100:null;const sug=ch==null?null:ch<=-50?'Excellent':ch<=-20?'Good':ch<10?'Fair':'Poor';return{before,after,weeks:days/7,ch,sug}};
+const renderInits=()=>{if(!ready)return;const all=Object.values(inits),fd=$('in-dept').value,fe=$('in-eff').value,fs=$('in-st').value;
+ const L=all.filter(i=>(!fd||i.dept===fd)&&(!fe||i.efficiency===fe)&&(!fs||i.status===fs)).sort((a,b)=>(b.start||'').localeCompare(a.start||''));
+ const by=k=>all.filter(i=>i.status===k).length,ef=k=>all.filter(i=>i.efficiency===k).length;
+ $('inlede').textContent=`${all.length} initiative${all.length===1?'':'s'} across ${new Set(all.map(i=>i.dept)).size} departments`;
+ $('inkpis').innerHTML=[['main','Initiatives',all.length,`${by('In progress')} in progress · ${by('Done')} done`],['','Excellent / Good',ef('Excellent')+ef('Good'),'rated efficient'],['','Fair',ef('Fair'),'partly effective'],['','Poor',ef('Poor'),'need a new approach'],['','Not measured yet',ef('Not measured yet'),'rate once results show']].map(([c,l,v,sm])=>`<div class="kpi ${c}"><span>${l}</span><strong>${v}</strong><small>${sm}</small></div>`).join('');
+ $('inlist').innerHTML=L.map(i=>{const d=DEPTS.find(x=>x.id===i.dept),im=impact(i),il=i.issue&&ISSM[i.issue]?ISSM[i.issue].label:'';
+  let prog='';if(i.start&&i.target){const t=(pd(today())-pd(i.start))/(pd(i.target)-pd(i.start));prog=`<div class="prog" title="Time elapsed"><i style="width:${Math.max(0,Math.min(1,t))*100}%"></i></div>`}
+  const imp=!im?'<div class="imp" style="color:var(--mute)">Add a start date and a complaint category to measure impact</div>':im.nobase?'<div class="imp" style="color:var(--mute)">Started before survey data was collected — no baseline to compare</div>':im.after==null?`<div class="imp">Started less than a week ago — ${p1(im.before)} complaints/week before</div>`:`<div class="imp">Complaints per week: <b>${p1(im.before)}</b> before → <b>${p1(im.after)}</b> since start${im.ch==null?'':` <span class="${im.ch<=0?'dn2':'up2'}">${im.ch<=0?'▼':'▲'} ${p1(Math.abs(im.ch))}%</span>`}${im.sug?` · data suggests <b>${im.sug}</b>`:''}</div>`;
+  return`<div class="ini"><div class="m"><span class="eff ${esc((i.efficiency||'Not').split(' ')[0])}">${esc(i.efficiency||'Not measured yet')}</span><b>${esc(i.status||'Planned')}</b><span>${esc(d?.name||'')}</span><span>${esc(i.head||'')}</span>${i.start?`<span>${esc(fmtD(i.start))} → ${esc(i.target?fmtD(i.target):'…')}</span>`:''}</div>
+  <h4 dir="auto">${esc(i.title)}</h4>${i.category?`<div class="m"><span class="chip">${esc(i.category)}</span>${il?`<span class="ar" dir="auto">${esc(il)}</span>`:''}</div>`:''}${i.plan?`<p dir="auto">${esc(i.plan)}</p>`:''}${prog}${imp}
+  <div class="ab"><button data-ie="${esc(i.id)}">Edit</button><button data-id="${esc(i.id)}">Remove</button></div></div>`}).join('')||'<p class="sub">No initiatives yet — add the first one from the form.</p>'};
+['in-dept','in-eff','in-st'].forEach(x=>$(x).addEventListener('change',renderInits));
+let inEdit=null;
+const inClear=()=>{$('inform').reset();inEdit=null;delete $('in-head').dataset.touched;refreshCatSelects();$('in-issue').innerHTML=issueOptions('');$('in-effl').value='Not measured yet';fillHead();$('intitle').textContent='Add an initiative';$('insave').textContent='Save initiative';$('in-sugg').textContent=''};
+$('inclear').addEventListener('click',inClear);
+$('inlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const i=inits[b.dataset.ie||b.dataset.id];if(!i)return;
+ if(b.dataset.ie){inEdit=i.id;$('in-title').value=i.title||'';$('in-deptf').value=i.dept||'ops';$('in-head').value=i.head||'';$('in-head').dataset.touched='1';$('in-cat').value=i.category||'';$('in-issue').innerHTML=issueOptions(i.category||'');$('in-issue').value=i.issue||'';$('in-start').value=i.start||'';$('in-target').value=i.target||'';$('in-status').value=i.status||'Planned';$('in-effl').value=i.efficiency||'Not measured yet';$('in-plan').value=i.plan||'';
+  const im=impact(i);$('in-sugg').textContent=im?.sug?`Based on complaint data since it started, efficiency looks ${im.sug}.`:'';$('intitle').textContent='Edit initiative';$('insave').textContent='Update initiative';$('in-title').focus()}
+ else if(db){try{await db.doc('initiatives/'+i.id).set({id:i.id,deleted:true});toast('Initiative removed')}catch(_){toast('Could not remove')}}});
+$('insave').addEventListener('click',async()=>{if(!$('in-title').value.trim())return toast('Name the initiative first');if(!db)return toast('Sign in to save');
+ const id=inEdit||'ini-'+Date.now().toString(36);const i={id,title:$('in-title').value.trim(),dept:$('in-deptf').value,head:$('in-head').value.trim(),category:$('in-cat').value,issue:$('in-cat').value?$('in-issue').value:'',start:$('in-start').value,target:$('in-target').value,status:$('in-status').value,efficiency:$('in-effl').value,plan:$('in-plan').value.trim(),updatedAt:new Date().toISOString()};
+ try{await db.doc('initiatives/'+id).set(i);toast('Initiative saved');inClear()}catch(_){toast('Could not save')}});
+
 route();
-addEventListener('claude:export',e=>e.detail.setRows('#rtable',rf().map(r=>({Date:r.date,City:r.city,Area:r.area,Patient:r.name,Phone:r.phone,Service:r.service,Outcome:STAT[r.status]||r.status,Category:r.category,Issue:issueLabel(r),Comment:r.note,Escalated:r.escalated?'Yes':''}))));
+addEventListener('claude:export',e=>e.detail.setRows('#rtable',rf().map(r=>({Date:r.date,Admission:r.admission||'',Discharge:r.discharge||'',City:r.city,Area:r.area,Patient:r.name,Phone:r.phone,Service:r.service,Outcome:STAT[r.status]||r.status,Category:catsOf(r).join('; '),Issue:issueLabel(r),Comment:r.note,Escalated:r.escalated?'Yes':''}))));
 }
 </script>
 </body>
